@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0868dc">
+<title>Atacado e Varejo de Bebidas em Geral</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eef5;font-family:Arial,sans-serif;color:#172033}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(145deg,#075bd1,#0879e8)}
+.loginbox{width:100%;max-width:430px;background:#fff;border-radius:20px;padding:25px;box-shadow:0 15px 40px #003d8c66}.logo{text-align:center;font-size:45px}
+.loginbox h1{text-align:center;font-size:20px;line-height:1.2}.small{text-align:center;color:#718096;font-size:12px}
+.app{max-width:480px;margin:auto;min-height:100vh;background:#f8fafc;padding-bottom:74px}
+header{height:76px;background:linear-gradient(135deg,#075bd1,#0879e8);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:16px;line-height:1.15;padding:8px 50px;position:sticky;top:0;z-index:5}
+header button{position:absolute;border:0;background:none;color:#fff}.menu{left:14px;font-size:25px}.logout{right:12px;font-size:12px}
+.page{display:none;padding:15px}.page.active{display:block}h2{font-size:20px;margin:2px 0 15px}
+.card,.item{background:#fff;border:1px solid #e1e7ef;border-radius:13px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #dce3ec}
+.blue{background:linear-gradient(135deg,#075bd1,#0879e8);color:#fff;border:0}.money{font-size:29px;font-weight:900;margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;background:#fff;border:1px solid #e1e7ef;border-radius:10px;padding:10px}.stat small{display:block;color:#68748a;font-size:11px}.stat b{display:block;margin-top:5px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #edf0f4;font-size:12px}.row:last-child{border:0}
+label{font-size:13px;font-weight:700;display:block;margin:10px 0 5px}
+input{width:100%;padding:12px;border:1px solid #d4dce7;border-radius:9px;background:#fff;font-size:15px}
+.main{width:100%;border:0;border-radius:9px;padding:13px;margin-top:10px;background:#0769dc;color:#fff;font-size:15px;font-weight:900}
+.secondary{background:#eaf3ff;color:#0868dc}.danger{background:#ffe7e7;color:#c51d1d;border:0;border-radius:7px;padding:7px}.green{color:#16853a}
+.status{padding:10px;border-radius:9px;background:#eaf3ff;color:#15529c;font-size:12px;margin-bottom:10px}.empty{text-align:center;color:#7b8799;padding:20px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:74px;background:#0868dc;display:grid;grid-template-columns:repeat(5,1fr);z-index:10}
+nav button{border:0;background:none;color:#dcecff;font-size:10px;font-weight:700}nav span{display:block;font-size:22px;margin-bottom:3px}nav button.active{color:#fff}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#eaf3ff;color:#0868dc;font-size:11px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+<div class="loginbox">
+<div class="logo">🥤</div>
+<h1>ATACADO E VAREJO<br>DE BEBIDAS EM GERAL</h1>
+<p class="small">Comércio + Funcionários • Dados compartilhados online</p>
+<div id="authMsg" class="status">Configure o Supabase no início deste arquivo.</div>
+
+<div id="loginForm">
+<label>E-mail</label><input id="email" type="email" placeholder="funcionario@email.com">
+<label>Senha</label><input id="senha" type="password" placeholder="Sua senha">
+<button class="main" onclick="entrar()">ENTRAR</button>
+<button class="main secondary" onclick="cadastrar()">CRIAR CONTA</button>
+</div>
+
+<div id="setupForm" style="display:none">
+<label>Nome do comércio</label><input id="comercioNome" value="ATACADO E VAREJO DE BEBIDAS EM GERAL">
+<label>Código do comércio</label><input id="comercioCodigo" placeholder="Ex.: BEBIDAS123">
+<button class="main" onclick="criarComercio()">CRIAR COMÉRCIO</button>
+<label style="margin-top:18px">Código de convite</label><input id="conviteCodigo" placeholder="Código fornecido pelo administrador">
+<button class="main secondary" onclick="entrarComercio()">ENTRAR NO COMÉRCIO</button>
+</div>
+</div></div>
+
+<div id="app" class="app" style="display:none">
+<header><button class="menu" onclick="go('inicio')">☰</button><span id="headerNome">ATACADO E VAREJO<br>DE BEBIDAS EM GERAL</span><button class="logout" onclick="sair()">SAIR</button></header>
+
+<section id="inicio" class="page active">
+<h2>Início</h2><div class="status">☁ Online • <span id="comercioBadge"></span></div>
+<div class="card blue"><small>Total de Ganhos</small><div class="money" id="total">R$ 0,00</div></div>
+<div class="grid"><div class="stat">🛒<small>Vendas</small><b id="qtd">0</b></div><div class="stat">💵<small>Média</small><b id="media">R$ 0,00</b></div><div class="stat">📦<small>Produtos</small><b id="prod">0</b></div></div>
+<div class="card"><b style="color:#0868dc">Últimas Vendas</b><div id="ultimas"></div></div>
+</section>
+
+<section id="adicionar" class="page"><h2>Adicionar Venda</h2><div class="card">
+<label>Produto</label><input id="produto" placeholder="Ex.: Cerveja Skol 600ml">
+<label>Preço (R$)</label><input id="preco" type="number" step="0.01" inputmode="decimal" placeholder="10,50">
+<label>Quantidade</label><input id="quantidade" type="number" min="1" value="1">
+<label>Data</label><input id="data" type="date">
+<label>Observação</label><input id="obs" placeholder="Opcional">
+<button class="main" onclick="add()">✓ SALVAR VENDA</button></div></section>
+
+<section id="vendas" class="page"><h2>Todas as Vendas</h2>
+<input id="busca" oninput="render()" placeholder="Buscar produto..." style="margin-bottom:10px">
+<div class="card"><div id="lista"></div></div></section>
+
+<section id="ganhos" class="page"><h2>Ganhos do Mês</h2>
+<div class="card blue"><small>Total de Ganhos</small><div class="money" id="gTotal">R$ 0,00</div></div>
+<div class="grid"><div class="stat"><small>Vendas</small><b id="gQtd">0</b></div><div class="stat"><small>Média</small><b id="gMedia">R$ 0,00</b></div><div class="stat"><small>Produtos</small><b id="gProd">0</b></div></div>
+</section>
+
+<section id="mais" class="page"><h2>Comércio</h2>
+<div class="card"><b id="comercioTitulo"></b><div class="small" style="text-align:left;margin-top:7px">Código do comércio: <b id="codigoExibido"></b></div></div>
+<div class="item"><b>👥 Funcionários</b><div id="funcionarios" style="margin-top:10px"></div></div>
+<div class="item" onclick="exportar()">📥 Exportar relatório</div>
+<div class="item" onclick="go('vendas')">🗑 Excluir uma venda</div>
+<div id="adminBox" class="item" style="display:none"><b>🔑 Administrador</b><p class="small" style="text-align:left">Compartilhe o código do comércio com os funcionários para que eles entrem no mesmo comércio.</p></div>
+</section>
+
+<nav><button id="n-inicio" onclick="go('inicio')"><span>⌂</span>Início</button><button id="n-adicionar" onclick="go('adicionar')"><span>＋</span>Adicionar</button><button id="n-vendas" onclick="go('vendas')"><span>▤</span>Vendas</button><button id="n-ganhos" onclick="go('ganhos')"><span>▥</span>Ganhos</button><button id="n-mais" onclick="go('mais')"><span>•••</span>Comércio</button></nav>
+</div>
+
+<script>
+/*
+  COLOQUE AQUI AS CREDENCIAIS DO SEU PROJETO SUPABASE.
+  Use a Publishable Key, nunca a Secret/service_role key.
+*/
+const SUPABASE_URL="https://ybplqflpknusshctgaoj.supabase.co";
+const SUPABASE_KEY="sb_publishable_7ySAAib_ML8y_Vm16eWIeA_LrDIVsBP";
+
+let sb=null,user=null,comercio=null,vendas=[];
+
+const $=id=>document.getElementById(id);
+const R=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+$("data").value=new Date().toISOString().slice(0,10);
+
+function configured(){return !SUPABASE_URL.startsWith("COLE_")&&!SUPABASE_KEY.startsWith("COLE_")}
+function notice(t){$("authMsg").textContent=t}
+
+async function init(){
+ if(!configured()){notice("Cole a URL e a Publishable Key do Supabase neste HTML.");return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data}=await sb.auth.getSession();
+ if(data.session){user=data.session.user;await depoisDoLogin()}
+ sb.auth.onAuthStateChange(async(_,session)=>{
+   if(session){user=session.user;await depoisDoLogin()}
+   else{user=null;comercio=null;$("app").style.display="none";$("login").style.display="flex"}
+ });
+}
+
+async function entrar(){
+ if(!configured())return notice("Configure a URL e a Publishable Key primeiro.");
+ const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value});
+ if(error)notice(error.message);
+}
+
+async function cadastrar(){
+ if(!configured())return notice("Configure a URL e a Publishable Key primeiro.");
+ const e=$("email").value.trim(),p=$("senha").value;
+ if(!e||p.length<6)return notice("Informe e-mail e senha com pelo menos 6 caracteres.");
+ const {error}=await sb.auth.signUp({email:e,password:p});
+ notice(error?error.message:"Conta criada. Confirme o e-mail se o seu projeto exigir confirmação e depois entre.");
+}
+
+async function depoisDoLogin(){
+ $("loginForm").style.display="block";
+ const {data,error}=await sb.from("membros").select("comercio_id,comercios(id,nome,codigo)").eq("user_id",user.id).maybeSingle();
+ if(error){notice(error.message);return}
+ if(!data){
+   $("loginForm").style.display="none";$("setupForm").style.display="block";
+   notice("Sua conta ainda não está ligada a um comércio. Crie um comércio ou use um código de convite.");
+   return;
+ }
+ comercio=data.comercios;
+ await abrirApp();
+}
+
+async function criarComercio(){
+ const nome=$("comercioNome").value.trim(),codigo=$("comercioCodigo").value.trim().toUpperCase();
+ if(!nome||codigo.length<4)return notice("Informe nome e um código com pelo menos 4 caracteres.");
+ const {data:c,error:e}=await sb.from("comercios").insert({nome,codigo,owner_id:user.id}).select().single();
+ if(e)return notice(e.message);
+ const {error:m}=await sb.from("membros").insert({comercio_id:c.id,user_id:user.id,nome:$("email").value.split("@")[0],papel:"admin"});
+ if(m)return notice(m.message);
+ comercio=c;await abrirApp();
+}
+
+async function entrarComercio(){
+ const codigo=$("conviteCodigo").value.trim().toUpperCase();
+ if(!codigo)return notice("Informe o código do comércio.");
+ const {data:c,error:e}=await sb.from("comercios").select("*").eq("codigo",codigo).maybeSingle();
+ if(e||!c)return notice(e?.message||"Comércio não encontrado.");
+ const {error:m}=await sb.from("membros").insert({comercio_id:c.id,user_id:user.id,nome:$("email").value.split("@")[0],papel:"funcionario"});
+ if(m)return notice(m.message.includes("duplicate")?"Você já está neste comércio.":m.message);
+ comercio=c;await abrirApp();
+}
+
+async function abrirApp(){
+ $("login").style.display="none";$("app").style.display="block";
+ $("headerNome").innerHTML=esc(comercio.nome);
+ $("comercioTitulo").textContent=comercio.nome;
+ $("comercioBadge").textContent=comercio.codigo;
+ $("codigoExibido").textContent=comercio.codigo;
+ await carregar();await carregarFuncionarios();go("inicio");
+}
+
+async function carregar(){
+ const {data,error}=await sb.from("vendas").select("*").eq("comercio_id",comercio.id).order("created_at",{ascending:false});
+ if(error){alert(error.message);return}
+ vendas=data||[];render();
+}
+
+async function carregarFuncionarios(){
+ const {data,error}=await sb.from("membros").select("nome,papel").eq("comercio_id",comercio.id).order("nome");
+ if(error)return;
+ $("funcionarios").innerHTML=(data||[]).map(x=>`<div class="row"><span>👤 ${esc(x.nome||"Funcionário")}</span><span class="badge">${esc(x.papel)}</span></div>`).join("")||'<div class="small">Nenhum funcionário.</div>';
+ const admin=(data||[]).some(x=>x.papel==="admin" && x.nome);
+ $("adminBox").style.display=comercio.owner_id===user.id?"block":"none";
+}
+
+async function add(){
+ const produto=$("produto").value.trim(),preco=Number($("preco").value),quantidade=Math.max(1,Number($("quantidade").value)||1);
+ if(!produto||preco<=0)return alert("Informe produto e preço.");
+ const {error}=await sb.from("vendas").insert({comercio_id:comercio.id,user_id:user.id,produto,preco,quantidade,data_venda:$("data").value,observacao:$("obs").value.trim()});
+ if(error)return alert(error.message);
+ $("produto").value="";$("preco").value="";$("quantidade").value=1;$("obs").value="";
+ await carregar();go("vendas");
+}
+
+async function del(id){
+ if(!confirm("Excluir esta venda?"))return;
+ const {error}=await sb.from("vendas").delete().eq("id",id);
+ if(error)alert(error.message);else await carregar();
+}
+
+async function sair(){await sb.auth.signOut()}
+
+function go(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ $("n-"+id)?.classList.add("active");render();
+}
+
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+
+function render(){
+ const t=vendas.reduce((a,x)=>a+Number(x.preco)*Number(x.quantidade),0),p=vendas.reduce((a,x)=>a+Number(x.quantidade),0),m=vendas.length?t/vendas.length:0;
+ $("total").textContent=R(t);$("qtd").textContent=vendas.length;$("media").textContent=R(m);$("prod").textContent=p;
+ $("gTotal").textContent=R(t);$("gQtd").textContent=vendas.length;$("gMedia").textContent=R(m);$("gProd").textContent=p;
+ $("ultimas").innerHTML=vendas.slice(0,4).map(x=>`<div class="row"><span>${x.data_venda.split("-").reverse().join("/")} – ${esc(x.produto)}</span><b class="green">${R(x.preco*x.quantidade)}</b></div>`).join("")||'<div class="empty">Nenhuma venda registrada.</div>';
+ const b=($("busca")?.value||"").toLowerCase();
+ $("lista").innerHTML=vendas.filter(x=>x.produto.toLowerCase().includes(b)).map(x=>`<div class="row"><span>${x.data_venda.split("-").reverse().join("/")}<br>${esc(x.produto)} × ${x.quantidade}</span><span><b class="green">${R(x.preco*x.quantidade)}</b><br><button class="danger" onclick="del('${x.id}')">Excluir</button></span></div>`).join("")||'<div class="empty">Nenhuma venda encontrada.</div>';
+}
+
+function exportar(){
+ const texto=comercio.nome+"\\nCódigo: "+comercio.codigo+"\\n\\n"+vendas.map(x=>`${x.data_venda} - ${x.produto} - Qtd ${x.quantidade} - ${R(x.preco*x.quantidade)}`).join("\\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:"text/plain"}));a.download="relatorio-"+comercio.codigo+".txt";a.click();
+}
+init();
+</script>
+</body>
+</html>
